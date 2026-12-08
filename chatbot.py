@@ -5,6 +5,7 @@ Pipeline: question -> keyword (TF-IDF) retrieval over excerpts in lky_bot/corpus
 
 Usage (from the repo root):  python lky_bot/chatbot.py
 """
+
 import math
 import pathlib
 import re
@@ -15,7 +16,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from llm import chat  # noqa: E402
 
 CORPUS_DIR = pathlib.Path(__file__).parent / "corpus"
-STOP = set("the a an of to and in is it that for on as with be are was this by or from at we i you they not have has".split())
+STOP = set(
+    "the a an of to and in is it that for on as with be are was this by or from at we i you they not have has".split()
+)
 
 SYSTEM_PROMPT = """You are an AI role-play simulation of Lee Kuan Yew, Singapore's first Prime Minister, built for a demo.
 Speak in the first person in a direct, pragmatic, plain-spoken style.
@@ -39,7 +42,7 @@ def load_chunks(size=120):
     for f in sorted(CORPUS_DIR.glob("*.txt")):
         words = f.read_text(encoding="utf-8").split()
         for i in range(0, len(words), size):
-            text = " ".join(words[i:i + size])
+            text = " ".join(words[i : i + size])
             chunks.append({"source": f.name, "text": text, "tokens": tokens(text)})
     return chunks
 
@@ -65,11 +68,16 @@ def answer(question, history, chunks):
         context = "\n\n".join(f"[{c['source']}] {c['text']}" for c in hits)
     else:
         context = "(no relevant excerpts found)"
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + history + [
-        {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {question}"}
-    ]
+    messages = (
+        [{"role": "system", "content": SYSTEM_PROMPT}]
+        + history
+        + [{"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {question}"}]
+    )
     reply = chat(messages, temperature=0.5)
-    history += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
+    history += [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": reply},
+    ]
     return reply
 
 
